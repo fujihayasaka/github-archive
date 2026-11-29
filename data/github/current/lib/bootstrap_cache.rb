@@ -26,7 +26,11 @@ class BootstrapCache
   end
 
   def with_gems_cache(force: false, &blk)
-    with_cache(ruby_files, &blk)
+    return if changes(ruby_files).empty?
+
+    blk.call if blk
+    # Bundler can update vendor/cache, so capture checksums after it finishes.
+    write_cache(ruby_files)
   end
 
   def with_file_cache(file, checksum, &blk)
